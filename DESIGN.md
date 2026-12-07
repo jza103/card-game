@@ -67,7 +67,7 @@ Classic best-of-3 rounds. Each round is fought over a single objective revealed 
 Three objectives; each round is won by whoever controls 2 of 3 at round end. Best of 3 rounds. The board carries over between rounds, but each round the round winner's units decay more than the loser's (a built-in catch-up). Passing early concedes the round but keeps cards and leaves your units fresh for the next.
 *Why it's good:* every round is a 3-lane puzzle and passing has a clear upside. *Risk:* most rules to explain; the decay numbers need tuning.
 
-**Recommendation:** prototype **A** first. It is the most distinctive and tests the "hold what you won" idea directly. B's banners can be folded in as an objective rule if A feels too static.
+**Chosen: A (Three Fronts).** Prototype it first. It is the most distinctive and tests the "hold what you won" idea directly. B's banners can be folded in as an objective rule if A feels too static.
 
 ## Open questions
 
@@ -78,4 +78,5 @@ Three objectives; each round is won by whoever controls 2 of 3 at round end. Bes
 
 ## Decision log
 
-- 2026-12-07: Static faction decks, browser-only, best-of-3 plus objectives as the direction. Core loop not yet chosen.
+- 2026-12-07: Static faction decks, browser-only, best-of-3 plus objectives as the direction.
+- 2026-12-07: Core loop A (Three Fronts) chosen for the first prototype.
