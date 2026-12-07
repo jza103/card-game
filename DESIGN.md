@@ -88,6 +88,8 @@ Starting numbers, all in `RULES` / `CARDS` / `FACTIONS` in game.js:
 - Second player compensation: draws 1 extra card at the start.
 - Comeback valve: whoever holds fewer fronts draws 1 extra between rounds, and the player holding more fronts goes first next round (the trailing player gets the last say).
 
+**AI opponent and coach (v0.1).** `prototype/ai.js` plays one move ahead with a hand-tuned score: what each front is worth this round, minus the value of the cards spent, with leads under 8 power treated as unsafe while the opponent can still act, and passing scored as if the opponent then takes every unsafe front. It reads only the board, its own hand and the hand sizes. The same scoring powers the coach panel: a suggested move with a one-line reason, a preview of who holds what if the round ended now, and how many cards you would draw. `node prototype/ai.test.js` checks it beats random play (over 90% as either side).
+
 First observation: under random play ~96% of matches end in round 2, so the "hold 2 after round 2" rule decides most games early. Watch this in real play; if it feels abrupt, try "must hold 2 at two consecutive round ends" or "round 3 only".
 
 ## Decision log
@@ -96,3 +98,4 @@ First observation: under random play ~96% of matches end in round 2, so the "hol
 - 2026-12-07: Core loop A (Three Fronts) chosen for the first prototype.
 - 2026-12-07: Prototype v0 is a hot-seat plain HTML/JS page (no build step) so it runs from a file or as a single published page. Numbers above are starting guesses to tune.
 - 2026-12-07: Second player draws +1 card; trailing player draws +1 between rounds and gets the last say (leader goes first). Answers the "second player" open question for v0.
+- 2026-12-07: Added a vs-AI mode (default) and an in-game coach, because the round flow wasn't clear from the rules alone. Hot-seat stays as an option.

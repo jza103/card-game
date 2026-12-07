@@ -144,6 +144,12 @@
   // Play hand card `handIdx`; target is a front index for units, a unit uid for tactics.
   function play(s, handIdx, target) {
     if (s.winner !== null) throw new Error('Game over');
+    applyCard(s, handIdx, target);
+    advance(s);
+  }
+
+  // Resolve a card without passing the turn (used by play and by the AI's lookahead).
+  function applyCard(s, handIdx, target) {
     const p = s.turn;
     const pl = s.players[p];
     if (pl.passed) throw new Error('Already passed');
@@ -180,7 +186,6 @@
       front.units[p].push(unit);
       log(s, `${pl.name} plays ${card.name} (${unit.power}) at ${front.obj.name}${notes.length ? ' [' + notes.join(', ') + ']' : ''}.`);
     }
-    advance(s);
   }
 
   function pass(s) {
@@ -254,7 +259,7 @@
     if (s.players[s.turn].hand.length === 0) pass(s);
   }
 
-  const api = { RULES, OBJECTIVES, CARDS, FACTIONS, newGame, play, pass, legalTargets, frontPower, holds };
+  const api = { RULES, OBJECTIVES, CARDS, FACTIONS, newGame, play, pass, legalTargets, frontPower, holds, applyCard };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ThreeFronts = api;
 })(typeof window !== 'undefined' ? window : globalThis);
