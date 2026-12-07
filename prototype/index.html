@@ -6,15 +6,15 @@
 <title>Three Fronts prototype</title>
 <meta name="claude:search" content="A two-player hot-seat tactical card game prototype played on one screen. Players take turns playing unit and tactic cards onto three fronts, and win by holding two of three fronts at the end of a round. Placeholder art with blue and red unit tiles, a hand of cards and a match log. Similar to lane-based card battlers.">
 <style>
-  :root { --p0: #2f6fdd; --p1: #d0482f; --bg: #f4f1ea; --ink: #1d1d1f; --muted: #6b6b70; --card: #fff; --line: #d8d3c7; }
+  :root { color-scheme: light; --p0: #2f6fdd; --p1: #d0482f; --bg: #f4f1ea; --ink: #1d1d1f; --muted: #6b6b70; --card: #fff; --line: #d8d3c7; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--ink); }
   header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   header h1 { font-size: 18px; margin: 0; }
   .status { flex: 1; color: var(--muted); }
-  button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; }
   button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
-  button:disabled { opacity: .4; cursor: default; }
+  button:disabled { opacity: .55; cursor: default; }
   main { display: grid; grid-template-columns: 1fr 280px; gap: 16px; padding: 16px; }
   @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
   .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -64,8 +64,8 @@
 <header>
   <h1>Three Fronts</h1>
   <span class="status" id="status"></span>
-  <button id="passBtn">Pass round</button>
-  <button id="newBtn">New match</button>
+  <button id="passBtn" title="Stop playing cards this round. You keep your hand; the round ends when both players pass.">Pass this round</button>
+  <button id="newBtn" title="Throw away this match and deal a fresh one.">Start new match</button>
 </header>
 <main>
   <section>
@@ -130,7 +130,17 @@
   }
 
   $('coverBtn').onclick = () => { $('cover').classList.add('hidden'); revealed = true; render(); };
-  $('newBtn').onclick = start;
+  // Two clicks to restart, so a stray click doesn't throw away a match.
+  let armed = null;
+  $('newBtn').onclick = () => {
+    if (s.winner === null && !armed) {
+      $('newBtn').textContent = 'Click again to restart';
+      armed = setTimeout(() => { armed = null; $('newBtn').textContent = 'Start new match'; }, 3000);
+      return;
+    }
+    clearTimeout(armed); armed = null; $('newBtn').textContent = 'Start new match';
+    start(); render();
+  };
   $('passBtn').onclick = () => { if (s.winner !== null) return; act(() => G.pass(s)); };
 
   // Run a move; only hide the screen when the device has to change hands.
