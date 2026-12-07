@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Fronts prototype</title>
+<style>
+  :root { --p0: #2f6fdd; --p1: #d0482f; --bg: #f4f1ea; --ink: #1d1d1f; --muted: #6b6b70; --card: #fff; --line: #d8d3c7; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; }
+  .status { flex: 1; color: var(--muted); }
+  button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button:disabled { opacity: .4; cursor: default; }
+  main { display: grid; grid-template-columns: 1fr 280px; gap: 16px; padding: 16px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .front { background: #fff; border: 2px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; min-height: 360px; }
+  .front.target { border-color: #e0a800; box-shadow: 0 0 0 3px #ffe58a; cursor: pointer; }
+  .front.held-0 { border-top: 6px solid var(--p0); }
+  .front.held-1 { border-top: 6px solid var(--p1); }
+  .side { flex: 1; padding: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+  .side.top { align-content: flex-end; }
+  .obj { padding: 8px 10px; border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line); background: #faf8f3; text-align: center; }
+  .obj b { display: block; }
+  .obj small { color: var(--muted); }
+  .score { display: flex; justify-content: space-between; font-weight: 600; margin-top: 4px; }
+  .score .s0 { color: var(--p0); } .score .s1 { color: var(--p1); }
+  .holder { font-size: 12px; margin-top: 2px; }
+  .unit { width: 64px; height: 74px; border-radius: 6px; color: #fff; padding: 4px; font-size: 11px; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+  .unit.o0 { background: var(--p0); } .unit.o1 { background: var(--p1); }
+  .unit .pw { font-size: 22px; font-weight: 700; line-height: 1; }
+  .unit .tag { font-size: 9px; opacity: .85; }
+  .unit span { overflow-wrap: anywhere; }
+  .unit.target { outline: 3px solid #e0a800; cursor: pointer; }
+  .label { font-size: 12px; color: var(--muted); padding: 0 8px; }
+  .hand { margin-top: 16px; padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+  .hand h2 { font-size: 15px; margin: 0 0 8px; display: flex; gap: 12px; align-items: center; }
+  .cards { display: flex; flex-wrap: wrap; gap: 8px; }
+  .card { width: 118px; min-height: 140px; border-radius: 8px; border: 2px solid var(--line); background: var(--card); padding: 8px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+  .card:hover { border-color: #999; }
+  .card.sel { border-color: #e0a800; box-shadow: 0 0 0 3px #ffe58a; }
+  .card .pw { font-size: 26px; font-weight: 700; }
+  .card .nm { font-weight: 600; }
+  .card .tx { font-size: 11px; color: var(--muted); }
+  .card.tactic { background: #f3eefc; }
+  aside { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; max-height: 80vh; overflow: auto; }
+  aside h2 { font-size: 15px; margin: 0 0 8px; }
+  .log { font-size: 12px; margin: 0; padding-left: 18px; }
+  .log li { margin-bottom: 3px; }
+  .cover { position: fixed; inset: 0; background: rgba(29,29,31,.92); color: #fff; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; text-align: center; padding: 20px; z-index: 10; }
+  .cover h2 { margin: 0; font-size: 26px; }
+  .cover button { background: #fff; color: var(--ink); font-weight: 600; padding: 10px 22px; }
+  .cover p { max-width: 560px; margin: 0; color: #ccc; }
+  .hidden { display: none !important; }
+  .rules { font-size: 13px; color: #ddd; text-align: left; max-width: 560px; }
+  .rules li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Three Fronts</h1>
+  <span class="status" id="status"></span>
+  <button id="passBtn">Pass round</button>
+  <button id="newBtn">New match</button>
+</header>
+<main>
+  <section>
+    <div class="board" id="board"></div>
+    <div class="hand">
+      <h2><span id="handTitle"></span><small id="hint" style="color:var(--muted);font-weight:400"></small></h2>
+      <div class="cards" id="hand"></div>
+    </div>
+  </section>
+  <aside>
+    <h2>Match log</h2>
+    <ol class="log" id="log"></ol>
+  </aside>
+</main>
+
+<div class="cover" id="cover">
+  <h2 id="coverTitle"></h2>
+  <p id="coverText"></p>
+  <ul class="rules" id="coverRules"></ul>
+  <button class="primary" id="coverBtn"></button>
+</div>
+
+<script src="game.js"></script>
+<script>
+(function () {
+  const G = window.ThreeFronts;
+  const $ = (id) => document.getElementById(id);
+  let s, sel = null, revealed = false;
+
+  const RULES_TEXT = [
+    'Three fronts stay on the board all match. Up to 3 rounds.',
+    'On your turn play one card or pass. Once you pass, you are out until the round ends.',
+    'When both pass, each front goes to whoever has more power there. Ties keep the current holder.',
+    'Hold 2 of 3 fronts at the end of round 2 or 3 to win (round 1 cannot win).',
+    'Between rounds units lose 1 power (decay) and each player draws 2. The player holding fewer fronts draws 1 extra.',
+    'One hand for the whole match: cards you save now are cards you have later.',
+  ];
+
+  function start() {
+    s = G.newGame();
+    sel = null;
+    showCover(true);
+  }
+
+  function showCover(first) {
+    revealed = false;
+    $('cover').classList.remove('hidden');
+    const p = s.players[s.turn];
+    if (s.winner !== null) {
+      $('coverTitle').textContent = s.winner === 'draw' ? 'Draw' : `${s.players[s.winner].name} wins`;
+      $('coverText').textContent = s.log[s.log.length - 1];
+      $('coverRules').innerHTML = '';
+      $('coverBtn').textContent = 'View final board';
+      return;
+    }
+    $('coverTitle').textContent = `${p.name}'s turn`;
+    $('coverText').textContent = first
+      ? `${s.players[0].name}: ${G.FACTIONS[s.players[0].faction].name} (${G.FACTIONS[s.players[0].faction].style}) ${s.players[1].name}: ${G.FACTIONS[s.players[1].faction].name} (${G.FACTIONS[s.players[1].faction].style}) Hand the device to ${p.name}.`
+      : `Round ${s.round}. Hand the device to ${p.name}, then reveal.`;
+    $('coverRules').innerHTML = first ? RULES_TEXT.map((r) => `<li>${r}</li>`).join('') : '';
+    $('coverBtn').textContent = `Reveal ${p.name}'s hand`;
+  }
+
+  $('coverBtn').onclick = () => { $('cover').classList.add('hidden'); revealed = true; render(); };
+  $('newBtn').onclick = start;
+  $('passBtn').onclick = () => { if (s.winner !== null) return; act(() => G.pass(s)); };
+
+  // Run a move; only hide the screen when the device has to change hands.
+  function act(fn) {
+    const before = s.turn;
+    fn();
+    sel = null;
+    if (s.winner !== null || s.turn !== before) showCover(false);
+    render();
+  }
+
+  function unitEl(u, targets) {
+    const d = document.createElement('div');
+    d.className = `unit o${u.owner}` + (targets && targets.includes(u.uid) ? ' target' : '');
+    const tags = [u.entrench ? 'Entrenched' : '', u.hitrun ? 'Hit & run' : ''].filter(Boolean).join(' ');
+    d.innerHTML = `<span class="pw">${u.power}</span><span>${u.name}</span><span class="tag">${tags}</span>`;
+    if (targets && targets.includes(u.uid)) d.onclick = (e) => { e.stopPropagation(); act(() => G.play(s, sel, u.uid)); };
+    return d;
+  }
+
+  function render() {
+    const legal = sel !== null && revealed ? G.legalTargets(s, sel) : null;
+    const board = $('board');
+    board.innerHTML = '';
+    s.fronts.forEach((f, fi) => {
+      const el = document.createElement('div');
+      el.className = 'front' + (f.holder !== null ? ` held-${f.holder}` : '') + (legal && legal.kind === 'front' ? ' target' : '');
+      const top = document.createElement('div'); top.className = 'side top';
+      const bot = document.createElement('div'); bot.className = 'side';
+      f.units[1].forEach((u) => top.appendChild(unitEl(u, legal && legal.kind === 'unit' ? legal.targets : null)));
+      f.units[0].forEach((u) => bot.appendChild(unitEl(u, legal && legal.kind === 'unit' ? legal.targets : null)));
+      const obj = document.createElement('div'); obj.className = 'obj';
+      const holder = f.holder === null ? 'Unheld' : `Held by ${s.players[f.holder].name}`;
+      obj.innerHTML = `<b>${f.obj.name}</b><small>${f.obj.text}</small>
+        <div class="score"><span class="s1">P2: ${G.frontPower(f, 1)}</span><span class="s0">P1: ${G.frontPower(f, 0)}</span></div>
+        <div class="holder">${holder}</div>`;
+      const l1 = document.createElement('div'); l1.className = 'label'; l1.textContent = `${s.players[1].name} (${G.FACTIONS[s.players[1].faction].name})`;
+      const l0 = document.createElement('div'); l0.className = 'label'; l0.textContent = `${s.players[0].name} (${G.FACTIONS[s.players[0].faction].name})`;
+      el.append(l1, top, obj, bot, l0);
+      if (legal && legal.kind === 'front') el.onclick = () => { act(() => G.play(s, sel, fi)); };
+      board.appendChild(el);
+    });
+
+    const p = s.players[s.turn];
+    const opp = s.players[1 - s.turn];
+    const passedNote = (pl) => (pl.passed ? ' (passed)' : '');
+    $('status').textContent = s.winner !== null
+      ? (s.winner === 'draw' ? 'Match drawn.' : `${s.players[s.winner].name} wins.`)
+      : `Round ${s.round} of 3 · ${p.name} to play · Fronts held: P1 ${G.holds(s, 0)}, P2 ${G.holds(s, 1)} · Hands: P1 ${s.players[0].hand.length}${passedNote(s.players[0])}, P2 ${s.players[1].hand.length}${passedNote(s.players[1])} · Decks: ${s.players[0].deck.length}/${s.players[1].deck.length}`;
+    $('passBtn').disabled = s.winner !== null || !revealed;
+
+    $('handTitle').textContent = s.winner !== null ? 'Match over' : `${p.name}'s hand`;
+    $('hint').textContent = s.winner !== null ? '' : sel === null
+      ? `Pick a card, then a front (units) or a unit (tactics). ${opp.passed ? opp.name + ' has passed.' : ''}`
+      : (legal.targets.length ? (legal.kind === 'front' ? 'Click a front to play it.' : 'Click a highlighted unit.') : 'No legal target for this card.');
+    const hand = $('hand');
+    hand.innerHTML = '';
+    if (s.winner === null && revealed) {
+      p.hand.forEach((cid, i) => {
+        const c = G.CARDS[cid];
+        const d = document.createElement('div');
+        d.className = 'card' + (c.tactic ? ' tactic' : '') + (sel === i ? ' sel' : '');
+        d.innerHTML = `<span class="pw">${c.tactic ? '★' : c.power}</span><span class="nm">${c.name}</span><span class="tx">${c.text || ''}</span>`;
+        d.onclick = () => { sel = sel === i ? null : i; render(); };
+        hand.appendChild(d);
+      });
+    }
+
+    $('log').innerHTML = s.log.map((m) => `<li>${m}</li>`).join('');
+    $('log').parentElement.scrollTop = 1e9;
+  }
+
+  start();
+  render();
+})();
+</script>
+</body>
+</html>
