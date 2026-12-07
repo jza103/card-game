@@ -76,7 +76,23 @@ Three objectives; each round is won by whoever controls 2 of 3 at round end. Bes
 - Number of starting factions (start: 2 for the prototype)?
 - Single player vs. AI first, or hotseat first? (Suggest a hotseat first for quick rule tests, then a simple AI.)
 
+## Prototype v0 (prototype/)
+
+Hot-seat, plain HTML/JS, no build step. Open `prototype/index.html` in a browser. Logic is in `prototype/game.js` (data-driven cards); `node prototype/sim.test.js` runs 2000 random games as a smoke test.
+
+Starting numbers, all in `RULES` / `CARDS` / `FACTIONS` in game.js:
+- 2 factions, 20 cards each. **Iron Legion** fortifies (Entrenched units skip decay, Rally buffs, Fall Back recalls own units). **Ash Raiders** recall and redeploy (Ambush, Hit and run returns to hand at round end, Smoke Bomb bounces any unit, Saboteur weakens).
+- Hand 8, draw 2 between rounds, hand limit 10. Decay -1 per round; units at 0 are removed.
+- Objectives (fixed, visible): **Watchtower** first unit played each round +2; **Supply Depot** holder draws +1; **Old Fort** holder's units there don't decay.
+- Capture at round end by higher power; ties keep the current holder. Win: hold 2+ at the end of round 2 or 3; after round 3 more holds wins, else draw.
+- Second player compensation: draws 1 extra card at the start.
+- Comeback valve: whoever holds fewer fronts draws 1 extra between rounds, and the player holding more fronts goes first next round (the trailing player gets the last say).
+
+First observation: under random play ~96% of matches end in round 2, so the "hold 2 after round 2" rule decides most games early. Watch this in real play; if it feels abrupt, try "must hold 2 at two consecutive round ends" or "round 3 only".
+
 ## Decision log
 
 - 2026-12-07: Static faction decks, browser-only, best-of-3 plus objectives as the direction.
 - 2026-12-07: Core loop A (Three Fronts) chosen for the first prototype.
+- 2026-12-07: Prototype v0 is a hot-seat plain HTML/JS page (no build step) so it runs from a file or as a single published page. Numbers above are starting guesses to tune.
+- 2026-12-07: Second player draws +1 card; trailing player draws +1 between rounds and gets the last say (leader goes first). Answers the "second player" open question for v0.
